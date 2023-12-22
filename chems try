@@ -1,0 +1,57 @@
+# Liste des valeurs normalisées de résistances
+resistances = [1000, 1500, 2200, 3300, 4700, 6800]
+
+# Fonction pour calculer la résistance équivalente en série
+def resistance_serie(resist1, resist2):
+    return resist1 + resist2
+
+# Fonction pour calculer la résistance équivalente en parallèle
+def resistance_parallele(resist1, resist2):
+    return (resist1 * resist2) / (resist1 + resist2)
+
+# Fonction principale pour trouver la meilleure association de résistances
+def meilleure_association(cible):
+    meilleure_assoc = ""
+    meilleure_valeur = float('inf') # Initialisation à une valeur très grande
+    
+    # Parcours des différentes combinaisons
+    for r1 in resistances:
+        for r2 in resistances:
+            # Deux résistances en série
+            r_serie = resistance_serie(r1, r2)
+            if abs(cible - r_serie) < abs(cible - meilleure_valeur):
+                meilleure_assoc = f"{r1} + {r2}"
+                meilleure_valeur = r_serie
+            
+            # Deux résistances en parallèle
+            r_parallele = resistance_parallele(r1, r2)
+            if abs(cible - r_parallele) < abs(cible - meilleure_valeur):
+                meilleure_assoc = f"{r1} // {r2}"
+                meilleure_valeur = r_parallele
+            
+            # Une résistance en série avec deux résistances en parallèle
+            r_serie_parallele = resistance_serie(r1, resistance_parallele(r2, r2))
+            if abs(cible - r_serie_parallele) < abs(cible - meilleure_valeur):
+                meilleure_assoc = f"{r1} + ({r2} // {r2})"
+                meilleure_valeur = r_serie_parallele
+            
+            # Deux résistances en parallèle, en série avec deux résistances en parallèle
+            r_double_parallele_serie = resistance_serie(resistance_parallele(r1, r1), resistance_parallele(r2, r2))
+            if abs(cible - r_double_parallele_serie) < abs(cible - meilleure_valeur):
+                meilleure_assoc = f"({r1} // {r1}) + ({r2} // {r2})"
+                meilleure_valeur = r_double_parallele_serie
+    
+    return meilleure_assoc, meilleure_valeur
+
+# Fonction d'affichage des résultats
+def afficher_resultats(cible, assoc, valeur):
+    print(f"Pour une cible de {cible} ohms, la meilleure association est {assoc}, donnant une valeur de {valeur} ohms.")
+
+# Saisie de la valeur cible
+valeur_cible = float(input("Entrez la valeur cible de résistance en ohms : "))
+
+# Recherche de la meilleure association
+meilleure_assoc, meilleure_valeur = meilleure_association(valeur_cible)
+
+# Affichage des résultats
+afficher_resultats(valeur_cible, meilleure_assoc, meilleure_valeur)
